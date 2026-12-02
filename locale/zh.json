@@ -1,0 +1,15 @@
+{
+  "ns": "dsh-plugin-m10-erp",
+  "panel": {
+    "title": "M10 ERP",
+    "description": "本地化进销存：采购、销售、库存、批次成本、财务核销与报表，数据保存在本机。"
+  },
+  "sidebar": {
+    "title": "M10 ERP"
+  },
+  "status": {
+    "starting": "正在初始化本地数据库…",
+    "ready": "数据就绪",
+    "failed": "初始化失败：{message}"
+  }
+}

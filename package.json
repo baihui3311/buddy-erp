@@ -1,0 +1,61 @@
+{
+  "name": "dsh-plugin-m10-erp",
+  "version": "0.1.6",
+  "description": "Local-first inventory ERP (JXC) as a DeepSeek Harness panel: purchase/sales/stock/batch costing/finance/reports on a single-file SQLite database.",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "erp",
+    "inventory"
+  ],
+  "private": false,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0",
+    "dsh": ">=0.2.0-rc.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/baihui3311/dsh-erp.git"
+  },
+  "license": "MIT",
+  "files": [
+    "server/",
+    "client.js",
+    "locale/",
+    "icon.svg",
+    "cordis.patch.yml",
+    "CHANGELOG.md",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "selfcheck": "node launcher.mjs selfcheck",
+    "serve": "node launcher.mjs serve",
+    "acceptance": "node scripts/acceptance.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  },
+  "main": "server/index.js",
+  "exports": {
+    ".": "./server/index.js",
+    "./client": "./client.js"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "ns": "dsh-plugin-m10-erp",
+  "panel": {
+    "title": "M10 ERP",
+    "description": "Local-first inventory management: purchase, sales, stock, batch costing, finance and reports. Data stays on this machine."
+  },
+  "sidebar": {
+    "title": "M10 ERP"
+  },
+  "status": {
+    "starting": "Initializing local database…",
+    "ready": "Data ready",
+    "failed": "Initialization failed: {message}"
+  }
+}
