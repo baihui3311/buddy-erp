@@ -1,0 +1,28 @@
+{
+  "name": "M10 ERP 进销存",
+  "nameEn": "M10 ERP Inventory",
+  "source": "buddy-erp",
+  "version": "0.1.0",
+  "type": "mcp",
+  "description": "本地化进销存 ERP 连接器：在 WorkBuddy 对话中直接管理采购、销售、库存、退货、调拨、盘点七类业务单据，查询库存结存（移动加权）与批次（先进先出），处理收款付款核销，并获取 R02–R14 十三张经营报表。业务数据全部保存在用户本机 SQLite，不上传任何数据。",
+  "descriptionEn": "Local-first inventory ERP connector: manage purchase, sales, stock, return, transfer and count bills, query stock balances (moving average) and batches (FIFO), handle receipts/payments and write-off, and fetch 13 business reports (R02-R14). All business data stays in a local SQLite file on the user's machine; nothing is uploaded.",
+  "author": "M10",
+  "license": "MIT",
+  "homepage": "https://github.com/baihui3311/buddy-erp",
+  "minWorkbuddyVersion": "0.2.0",
+  "examples": [
+    { "lang": "zh", "text": "查一下主仓现在还有多少货，按物料列出结存数量和金额" },
+    { "lang": "zh", "text": "创建一张采购入库单：今天，供应商宁波腾烽，物料 A001 进 100 个单价 12.5 元，批次 B20261203，然后提交、审核并执行入账" },
+    { "lang": "zh", "text": "本月采购分析报表怎么样？给我按供应商汇总的采购金额" },
+    { "lang": "zh", "text": "把昨天那张销售出库单冲回，我要改数量" },
+    { "lang": "en", "text": "Show current stock balances in the main warehouse" },
+    { "lang": "en", "text": "Create a purchase inbound bill for 100 units of A001 at 12.5 CNY, batch B20261203, then submit, approve and execute it" }
+  ],
+  "permissions": {
+    "dataAccess": [
+      { "scope": "local-sqlite", "path": "~/.m10-erp/data/", "purpose": "业务数据全部存储于用户本机，不上传", "purposeEn": "All business data is stored locally, nothing uploaded" }
+    ]
+  },
+  "disclaimer": "本连接器为个人开发维护的开源软件，与 Kingdee、腾讯或其他公司不存在隶属或授权关系。",
+  "disclaimerEn": "This connector is personal open-source software, not affiliated with or endorsed by Kingdee, Tencent or any other company."
+}

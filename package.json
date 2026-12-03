@@ -1,46 +1,40 @@
 {
-  "name": "dsh-plugin-m10-erp",
-  "version": "0.1.6",
-  "description": "Local-first inventory ERP (JXC) as a DeepSeek Harness panel: purchase/sales/stock/batch costing/finance/reports on a single-file SQLite database.",
+  "name": "buddy-erp",
+  "version": "0.2.0",
+  "description": "Local-first inventory ERP (JXC) as a WorkBuddy MCP connector and standalone web app: purchase/sales/stock/batch costing/finance/reports on a single-file SQLite database.",
   "keywords": [
-    "dsh-plugin",
-    "deepseek-harness",
+    "mcp",
+    "workbuddy-connector",
     "erp",
-    "inventory"
+    "inventory",
+    "jxc"
   ],
   "private": false,
   "type": "module",
   "engines": {
-    "node": ">=22.13.0",
-    "dsh": ">=0.2.0-rc.2"
+    "node": ">=22.13.0"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/baihui3311/dsh-erp.git"
+    "url": "git+https://github.com/baihui3311/buddy-erp.git"
   },
   "license": "MIT",
   "files": [
     "server/",
+    "mcp/",
     "client.js",
-    "locale/",
     "icon.svg",
-    "cordis.patch.yml",
     "CHANGELOG.md",
     "README.md"
   ],
+  "bin": {
+    "buddy-erp": "./mcp/server.mjs"
+  },
   "scripts": {
     "build": "node scripts/build-client.mjs",
     "selfcheck": "node launcher.mjs selfcheck",
     "serve": "node launcher.mjs serve",
     "acceptance": "node scripts/acceptance.mjs"
-  },
-  "dsh": {
-    "bundle": {
-      "patch": "./cordis.patch.yml"
-    },
-    "client": {
-      "platform": "web"
-    }
   },
   "dependencies": {},
   "devDependencies": {
@@ -53,9 +47,10 @@
     "typescript": "^5.6.3",
     "vite": "^5.4.11"
   },
-  "main": "server/index.js",
+  "main": "server/app.mjs",
   "exports": {
-    ".": "./server/index.js",
+    ".": "./server/app.mjs",
+    "./mcp": "./mcp/server.mjs",
     "./client": "./client.js"
   }
 }

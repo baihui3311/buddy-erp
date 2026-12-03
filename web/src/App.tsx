@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { BrowserRouter, HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
+import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { LockScreen } from './views/LockScreen'
 import { Workbench } from './views/Workbench'
 import { Bills } from './views/Bills'
@@ -200,7 +200,8 @@ export function App() {
   useDisplayTimeZone()
   if (status === 'boot') return null
   if (status === 'locked') return <LockScreen />
-  const Router = (globalThis as any).__DSH_PLUGIN__ ? HashRouter : BrowserRouter
+  // 独立部署统一使用 HashRouter：无需服务端 SPA fallback，静态伺服即可运行
+  const Router = HashRouter
   return (
     <Router>
       <Shell>

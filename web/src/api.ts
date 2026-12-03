@@ -21,7 +21,7 @@ export function setLang(l: 'zh-CN' | 'en-US') { lang = l; localStorage.setItem('
 export function currentLang() { return lang }
 export function onAuthExpired(fn: () => void) { onExpired = fn }
 
-const baseOf = () => ((globalThis as any).__DSH_API_BASE__ ?? '') + '/api/v1'
+const baseOf = () => ((globalThis as any).__ERP_API_BASE__ ?? '') + '/api/v1'
 
 async function send<T>(method: string, path: string, body?: unknown, retry = true): Promise<T> {
   const headers = new Headers()

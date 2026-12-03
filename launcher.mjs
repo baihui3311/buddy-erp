@@ -2,7 +2,7 @@
 // 引擎自检与开发伺服（全部使用 Node 内置模块，仅监听 127.0.0.1）
 // 用法：
 //   node launcher.mjs selfcheck            建临时库 → 种子 → 建采购入库单并执行 → 勾稽断言
-//   node launcher.mjs serve [--port 5090]  独立 HTTP 伺服（面板测试页 + API 代理），开发/验收用
+//   node launcher.mjs serve [--port 5090]  独立 HTTP 伺服（静态 UI + API 代理），开发/验收用
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -18,7 +18,7 @@ function check(name, cond, detail = '') {
 }
 
 async function selfcheck() {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-erp-check-'))
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'erp-check-'))
   const engine = createEngine({ dataDir })
   try {
     const call = (method, p, body, token, files) => {
@@ -83,78 +83,18 @@ async function selfcheck() {
 async function serve(argv) {
   const portIdx = argv.indexOf('--port')
   const port = portIdx >= 0 ? Number(argv[portIdx + 1]) || 5090 : 5090
-  const engine = createEngine(process.env.DSH_ERP_DATA_DIR ? {} : {})
+  const engine = createEngine({})
   const { readFile } = await import('node:fs/promises')
   const { fileURLToPath } = await import('node:url')
   const here = path.dirname(fileURLToPath(import.meta.url))
   const clientJs = await readFile(path.join(here, 'client.js')).catch(() => Buffer.from(''))
-  const reactPkg = path.join(here, 'web', 'node_modules', 'react', 'umd', 'react.production.min.js')
-  const reactDomPkg = path.join(here, 'web', 'node_modules', 'react-dom', 'umd', 'react-dom.production.min.js')
 
-  const page = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>dsh-erp 面板测试宿主</title>
-<style>body{margin:0;font-family:system-ui}#sidebar{position:fixed;left:0;top:0;bottom:0;width:180px;background:#0f1115;color:#fff;padding:12px}
-#main{margin-left:180px;padding:12px}</style></head><body>
-<div id="sidebar">侧栏</div><div id="main">面板未挂载</div>
-<script src="/vendor/react.js"><\/script>
-<script src="/vendor/react-dom.js"><\/script>
-<script>
-window.__renderLog = [];
-(function () {
-  const _cr = window.ReactDOM.createRoot.bind(window.ReactDOM);
-  window.ReactDOM.createRoot = (...a) => {
-    const root = _cr(...a);
-    const _r = root.render.bind(root);
-    window.__renderLog.push('createRoot ' + (a[0] && (a[0].id || a[0].tagName)));
-    root.render = (n) => {
-      const t = n ? (typeof n.type === 'function' ? (n.type.name || n.type.toString().slice(0, 40)) : typeof n.type) : 'null';
-      window.__renderLog.push('render ' + t);
-      try { return _r(n) } catch (e) { window.__renderLog.push('RENDER ERR ' + e.message); throw e }
-    };
-    return root;
-  };
-})();
-<\/script>
-<script>
-window.__require = name => name === 'react' ? window.React
-  : name === 'react-dom' ? window.ReactDOM
-  : name === 'react-dom/client' ? { createRoot: el => window.ReactDOM.createRoot(el) }
-  : null
-window.__mounted = []
-window.__ModuleLoader__ = {
-  load({ id, factory }) {
-    const mod = factory(window.__require)
-    window.__panel = { id, mod }
-    return mod
-  }
-}
-<\/script>
-<script src="/dsh-erp/client.js"><\/script>
-<script>
-(async () => {
-  const panel = window.__panel?.mod
-  const out = { loaded: !!panel, hasApply: typeof panel?.apply === 'function', slots: [] }
-  if (panel && typeof panel.apply === 'function') {
-    await panel.apply({
-      locale: { register: (ns, packs) => { out.localeNs = ns } },
-      slots: { inject: (slot, def) => {
-        out.slots.push(slot)
-        if (slot === 'main') {
-          const el = document.getElementById('main')
-          const cleanup = def.mount ? def.mount(el) : null
-          window.__unmount = cleanup || null
-        }
-        if (slot === 'sidebar.panellist') {
-          const el = document.getElementById('sidebar')
-          el.textContent = def.title || def.id
-        }
-      } }
-    })
-  }
-  out.panelId = window.__panel?.id
-  window.__hostReport = out
-  document.title = 'panel-ok'
-})()
-<\/script></body></html>`
+  // 独立 UI 页面：React 已内联在 client.js 中，仅需 #root 挂载点
+  const page = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>M10 ERP · 进销存</title>
+<style>body{margin:0;font-family:system-ui}</style></head><body>
+<div id="root"></div>
+<script src="/buddy-erp/client.js"><\/script>
+</body></html>`
 
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://127.0.0.1:${port}`)
@@ -163,13 +103,11 @@ window.__ModuleLoader__ = {
       res.end(data)
     }
     try {
-      if (url.pathname === '/') return send(200, page)
-      if (url.pathname === '/dsh-erp/client.js') return send(200, clientJs, 'text/javascript; charset=utf-8')
-      if (url.pathname === '/vendor/react.js') return send(200, await readFile(reactPkg), 'text/javascript')
-      if (url.pathname === '/vendor/react-dom.js') return send(200, await readFile(reactDomPkg), 'text/javascript')
-      if (url.pathname.startsWith('/dsh-erp/api/')) {
+      if (url.pathname === '/' || url.pathname === '/index.html') return send(200, page)
+      if (url.pathname === '/buddy-erp/client.js') return send(200, clientJs, 'text/javascript; charset=utf-8')
+      if (url.pathname === '/api/v1' || url.pathname.startsWith('/api/v1/')) {
         const rawBody = ['POST', 'PUT', 'DELETE'].includes(req.method) ? await readBody(req) : null
-        const r = engine.handle(req.method, url.pathname.slice('/dsh-erp/api/v1'.length) || '/', {
+        const r = engine.handle(req.method, url.pathname.slice('/api/v1'.length) || '/', {
           headers: req.headers, body: null, rawBody, query: url.searchParams
         })
         res.writeHead(r.status, {
@@ -185,7 +123,7 @@ window.__ModuleLoader__ = {
     }
   })
   server.listen(port, '127.0.0.1', () => {
-    console.log(`dsh-erp 开发伺服已启动：http://127.0.0.1:${port}/  （数据目录：${engine.dataDir}）`)
+    console.log(`开发伺服已启动：http://127.0.0.1:${port}/  （数据目录：${engine.dataDir}）`)
   })
 }
 

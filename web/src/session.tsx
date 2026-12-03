@@ -74,7 +74,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     status,
     settings,
     unlock: async (passcode: string) => {
-      const res = await fetch(((globalThis as any).__DSH_API_BASE__ ?? '') + '/api/v1/session/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passcode }) })
+      const res = await fetch(((globalThis as any).__ERP_API_BASE__ ?? '') + '/api/v1/session/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passcode }) })
       if (!res.ok) return false
       const data = await res.json()
       setToken(data.token)

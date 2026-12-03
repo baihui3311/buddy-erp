@@ -1,4 +1,4 @@
-/* DSH 1.0 令牌与应用样式（本地 Dsh* 组件层实现） */
+/* 设计令牌与应用样式（本地 Dsh* 组件层实现） */
 :root{
   --fde-color-bg:#f2f3f5; --fde-color-surface:#ffffff; --fde-color-ink:#0f1115;
   --fde-color-text:#171a1d; --fde-color-text-2:#5c6470; --fde-color-text-3:#8a919c;

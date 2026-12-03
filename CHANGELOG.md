@@ -101,6 +101,28 @@
 - 侧栏面板行 Logo 缩放到 16px（与宿主导航图标一致），补上「M10 ERP」文字，对齐宿主导航行规格。
 
 [0.1.6]: https://github.com/baihui3311/dsh-erp/releases/tag/v0.1.6
+## [0.2.0] - 2026-12-03
+
+### 变更（Changed）— 移除 DSH 宿主插件形态，转为 WorkBuddy MCP 连接器 + 独立 Web 应用
+
+- 移除 DeepSeek Harness 插件契约：删除 `server/index.js`（apply(ctx, config) / cordis Effect / webServer 注册）、`cordis.patch.yml`、`web/src/plugin-entry.tsx`（slots/sidebar 注入）、`locale/`（宿主面板元信息）；package.json 移除 `dsh` 字段与 `engines.dsh`。
+- 前端改为独立形态：构建入口 `plugin-entry.tsx` → `main.tsx`（IIFE，React 内联），去掉 `__ModuleLoader__` 壳；路由统一 HashRouter（静态伺服无需 SPA fallback）；API 基址 `__DSH_API_BASE__` → `__ERP_API_BASE__`（默认 ''，同源 `/api/v1`，支持按 script.src 自动推断子路径）。
+- `launcher.mjs serve` 简化为纯静态伺服 + `/api/v1` API 代理（不再模拟宿主、不再依赖 React UMD）。
+- npm 包名 `dsh-plugin-m10-erp` → `buddy-erp`，`main` → `server/app.mjs`，新增 `bin.buddy-erp` 与 `./mcp` 导出；版本升至 0.2.0。
+- 新增 `mcp/`：MCP Server（stdio JSON-RPC，20 个业务工具，复用 createEngine + engine.handle）、`connector-meta.json`、`mcp.json`（stdio + 平台托管 Node runtime）、`skills/buddy-erp/SKILL.md`、图标与上架指南——面向 WorkBuddy 开放平台（open.workbuddy.cn）个人认证 + 公开上架路线。
+
+### 数据迁移（Migration）
+
+- 数据目录默认值 `~/.dsh-erp/data/` → `~/.m10-erp/data/`：启动时旧目录存在 `erp.db` 且新目录无库时自动复制（含 WAL/SHM），复制失败回退旧目录；环境变量 `DSH_ERP_DATA_DIR` → `ERP_DATA_DIR`（旧名仍兼容）。
+- 会话令牌前缀 `dsh_` → `erp_`（令牌 30 分钟过期，无持久影响）；MCP 解锁口令环境变量 `DSH_ERP_PASSCODE` → `ERP_PASSCODE`（旧名仍兼容）。
+
+### 保留（Unchanged）
+
+- `web/src/dsh.tsx` 与全站 `dsh-*` CSS 类名：为内部 UI 组件库命名（DshButton/DshDataTable 等），与 DeepSeek Harness 无关，重命名无功能收益故保留。
+- 引擎业务逻辑、37 表 schema、报表、权限体系零改动；selfcheck 13 项与 MCP 冒烟 17 项断言全通过。
+
+[0.2.0]: https://github.com/baihui3311/dsh-erp/releases/tag/v0.2.0
+
 
 
 

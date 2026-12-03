@@ -1,10 +1,10 @@
-// dsh-erp 全功能数据验收：自起临时引擎（全新临时库），逐板块断言，无需外部服务
+// buddy-erp 全功能数据验收：自起临时引擎（全新临时库），逐板块断言，无需外部服务
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { createEngine } from '../server/app.mjs'
 
-const engine = createEngine({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-erp-acc-')) })
+const engine = createEngine({ dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'buddy-erp-acc-')) })
 const BASE = '/api/v1'
 let pass = 0, fail = 0
 const ck = (name, ok, detail = '') => { ok ? pass++ : fail++; console.log(ok ? 'PASS' : 'FAIL', name, ok ? '' : detail) }

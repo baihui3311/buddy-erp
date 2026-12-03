@@ -4,7 +4,7 @@ import { newToken, nowIso, fail } from './util.mjs'
 const SESSION_TTL_MS = 30 * 60 * 1000 // 1800s，与原版一致
 
 export function createSession(db, userId) {
-  const token = 'dsh_' + newToken()
+  const token = 'erp_' + newToken()
   db.prepare('INSERT INTO Session(Token,UserId,CreatedAt,ExpiresAt) VALUES(?,?,?,?)')
     .run(token, userId, nowIso(), new Date(Date.now() + SESSION_TTL_MS).toISOString())
   return token

@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "buddy-erp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "buddy-erp@latest"],
+      "runtime": {
+        "type": "node",
+        "version": ">=22.13.0",
+        "hosted": true
+      },
+      "env": {
+        "ERP_PASSCODE": ""
+      },
+      "envDescription": {
+        "ERP_PASSCODE": "可选。若用户在 ERP 设置中配置了锁屏口令，填入此处以允许自动解锁；留空表示单机默认免口令模式。旧变量名 DSH_ERP_PASSCODE 仍兼容。"
+      }
+    }
+  },
+  "_comment": "免认证模式：连接器进程在本机运行，凭证不离开本机。若平台要求 token 模式，补 token-schema.json 并将 ERP_PASSCODE 改为 ${ERP_PASSCODE} 注入。",
+  "_runtimeNote": "runtime.hosted=true 声明平台托管 Node.js 运行时，终端用户无需自装 Node >= 22.13（node:sqlite 需 22.13+）。提交前请对照开放平台最新文档确认 runtime 字段名与结构。"
+}

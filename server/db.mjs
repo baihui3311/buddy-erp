@@ -5,9 +5,29 @@ import path from 'node:path'
 import os from 'node:os'
 
 export function resolveDataDir(config = {}) {
-  const explicit = process.env.DSH_ERP_DATA_DIR || config.dataDir
+  const explicit = process.env.ERP_DATA_DIR || process.env.DSH_ERP_DATA_DIR || config.dataDir
   if (explicit && typeof explicit === 'string' && explicit.trim()) return path.resolve(explicit.trim())
-  return path.join(os.homedir(), '.dsh-erp', 'data')
+  const dir = path.join(os.homedir(), '.m10-erp', 'data')
+  return migrateLegacyDataDir(dir)
+}
+
+// 历史数据迁移：旧目录 ~/.dsh-erp/data 存在且新目录无库时，整体复制到 ~/.m10-erp/data；
+// 复制失败则继续用旧目录（数据安全优先，不阻塞启动）
+function migrateLegacyDataDir(dir) {
+  try {
+    const legacy = path.join(os.homedir(), '.dsh-erp', 'data')
+    const legacyDb = path.join(legacy, 'erp.db')
+    if (!fs.existsSync(legacyDb) || fs.existsSync(path.join(dir, 'erp.db'))) return dir
+    fs.mkdirSync(dir, { recursive: true })
+    fs.copyFileSync(legacyDb, path.join(dir, 'erp.db'))
+    for (const ext of ['-wal', '-shm']) {
+      const side = legacyDb + ext
+      if (fs.existsSync(side)) fs.copyFileSync(side, path.join(dir, 'erp.db') + ext)
+    }
+    return dir
+  } catch {
+    return path.join(os.homedir(), '.dsh-erp', 'data')
+  }
 }
 
 const SCHEMA = `

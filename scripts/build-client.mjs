@@ -1,5 +1,6 @@
-// 插件前端构建：Vite lib(CJS) + React external → 包 __ModuleLoader__.load 壳 → 仓库根 client.js
-import { readFile, writeFile, rm } from 'node:fs/promises'
+// 前端构建：Vite lib(IIFE) + React 内联打包 → 独立单文件 client.js（无宿主依赖）
+// 产物可直接被任意静态页面 <script src="client.js"> 加载，页面需含 <div id="root">
+import { readFile, writeFile, rm, readdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -23,39 +24,35 @@ await build({
     'process.env.NODE_ENV': JSON.stringify('production')
   },
   build: {
-    outDir: 'dist-plugin',
+    outDir: 'dist-standalone',
     emptyOutDir: true,
     lib: {
-      entry: path.join(webRoot, 'src', 'plugin-entry.tsx'),
-      formats: ['cjs'],
-      fileName: () => 'client.cjs.js'
+      entry: path.join(webRoot, 'src', 'main.tsx'),
+      formats: ['iife'],
+      name: 'M10ErpClient',
+      fileName: () => 'client.js'
     },
-    minify: false,
-    rollupOptions: {
-      external: ['react', 'react-dom'],
-      output: {
-        exports: 'named'
-      }
-    }
+    minify: false
   },
   logLevel: 'info',
   buildExtra: null
 })
 
-const code = await readFile(path.join(webRoot, 'dist-plugin', 'client.cjs.js'), 'utf8')
+const code = await readFile(path.join(webRoot, 'dist-standalone', 'client.js'), 'utf8')
 let css = ''
 try {
-  const { readdir } = await import('node:fs/promises')
-  const cssName = (await readdir(path.join(webRoot, 'dist-plugin'))).find(f => f.endsWith('.css'))
-  if (cssName) css = await readFile(path.join(webRoot, 'dist-plugin', cssName), 'utf8')
+  const cssName = (await readdir(path.join(webRoot, 'dist-standalone'))).find(f => f.endsWith('.css'))
+  if (cssName) css = await readFile(path.join(webRoot, 'dist-standalone', cssName), 'utf8')
 } catch { /* 构建未产出样式 */ }
 
-const shell = `/*! dsh-plugin-m10-erp client v${pkg.version} - React runtime provided by host */
+// 壳：注入样式 + 按 script.src 推断 API 基址（部署在子路径时自动适配）
+// 页面可先行设置 globalThis.__ERP_API_BASE__ 覆盖默认值（默认 ''，同源 /api/v1）
+const shell = `/*! m10-erp client v${pkg.version} - standalone (React bundled) */
 (function () {
   try {
-    if (__CSS_PROVIDED__) {
+    if (${String(css.length > 0)}) {
       const st = document.createElement('style')
-      st.textContent = __CSS_CONTENT__
+      st.textContent = ${JSON.stringify(css)}
       document.head.appendChild(st)
     }
   } catch (e) { /* 样式注入失败不影响逻辑 */ }
@@ -63,27 +60,15 @@ const shell = `/*! dsh-plugin-m10-erp client v${pkg.version} - React runtime pro
     var s = document.currentScript
     if (s && s.src) {
       var base = s.src.replace(/client\\.js.*$/, '').replace(/\\/$/, '')
-      if (typeof globalThis.__DSH_API_BASE__ === 'undefined' || globalThis.__DSH_API_BASE__ === '') {
-        globalThis.__DSH_API_BASE__ = base
+      if (typeof globalThis.__ERP_API_BASE__ === 'undefined' || globalThis.__ERP_API_BASE__ === '') {
+        globalThis.__ERP_API_BASE__ = base
       }
     }
   } catch (e) { /* 非浏览器环境忽略 */ }
-  __ModuleLoader__.load({
-    id: 'dsh-plugin-m10-erp',
-    factory: function (require) {
-      try { if (typeof globalThis.process === 'undefined') globalThis.process = { env: {} } } catch (e) {}
-      var module = { exports: {} }
-      ;(function (module, exports, require) {
+})();
 ${code}
-      })(module, module.exports, require)
-      return module.exports
-    }
-  })
-})()
 `
 
-await writeFile(outFile, shell
-  .replace('__CSS_PROVIDED__', () => String(css.length > 0))
-  .replace('__CSS_CONTENT__', () => JSON.stringify(css)), 'utf8')
-await rm(path.join(webRoot, 'dist-plugin'), { recursive: true, force: true })
+await writeFile(outFile, shell, 'utf8')
+await rm(path.join(webRoot, 'dist-standalone'), { recursive: true, force: true })
 console.log('client.js written:', outFile)
