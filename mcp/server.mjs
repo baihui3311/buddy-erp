@@ -12,12 +12,16 @@
 // ---------------------------------------------------------------
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readFileSync } from 'node:fs'
 import readline from 'node:readline'
 import { createEngine } from '../server/app.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const SERVER_NAME = 'buddy-erp'
-const SERVER_VERSION = '0.1.0'
+// 版本号单一来源：跟随仓库根 package.json，不再硬编码（避免版本漂移）
+const SERVER_VERSION = JSON.parse(
+  readFileSync(path.join(HERE, '..', 'package.json'), 'utf8')
+).version
 const PROTOCOL_VERSION = '2024-11-05'
 
 // ---------------------------------------------------------------- 引擎与会话
