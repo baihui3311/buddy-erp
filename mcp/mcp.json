@@ -3,7 +3,7 @@
     "buddy-erp": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "buddy-erp@latest"],
+      "args": ["-y", "buddy-erp@0.2.1"],
       "runtime": {
         "type": "node",
         "version": ">=22.13.0",
